@@ -5,6 +5,9 @@
 A computer built from the transistor up, one layer at a time. Each layer may only
 use the layer directly below it.
 
+**[Play the write-up](https://kashaff-codes.github.io/transistor-computer/)**: read the chip's secret key
+from its power use, then try the defended version.
+
 ## Run the tests
 
 ```powershell
@@ -29,7 +32,7 @@ No packages to install: it only uses Python's standard library.
 | `diagrams/` | `story.py` renders a phone-sized blueprint of the adder; `index.html` explains the layers. |
 
 `writeup/` holds the illustrated write-up: `python writeup/build.py`, then open
-`writeup/index.html`.
+`docs/index.html`.
 
 ## Speed (`python bench.py`)
 

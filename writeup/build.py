@@ -1,6 +1,6 @@
 """Build the write-up page from the real recordings.
 
-    python writeup/build.py   -> writeup/index.html
+    python writeup/build.py   -> docs/index.html (served by GitHub Pages)
 """
 import json
 import sys
@@ -35,6 +35,6 @@ data = {"bin": BIN, "plain": plain, "defended": defended,
         "zero": [round(v) for v in ladder_templates["0"]], "one": [round(v) for v in ladder_templates["1"]]}
 html = (HERE / "template.html").read_text(encoding="utf-8")
 assert html.count("__DATA__") == 1
-out = HERE / "index.html"
-out.write_text(html.replace("__DATA__", json.dumps(data, separators=(",", ":"))), encoding="utf-8")
+out = HERE.parent / "docs" / "index.html"
+out.write_text(html.replace("__DATA__", json.dumps(data, separators=(",", ":"))), encoding="utf-8", newline="\n")
 print(out.name, out.stat().st_size, "bytes")
