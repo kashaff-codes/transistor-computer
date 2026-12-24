@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nandscope — ALU_ADD8</title>
+<style>
+:root{
+  --bg:#0d1117; --bg2:#10151d; --bg3:#161b24; --line:#222a36; --line2:#2b3544;
+  --ink:#c9d4e3; --dim:#6b7a90; --dim2:#4a5668;
+  --wire:#4fa3ff; --wire2:#2c6fc0; --carry:#ff4f9a; --gate:#ffb347; --ok:#3fd17a; --warn:#ffcc4d; --pur:#b48cff;
+  --mono:"Cascadia Code","Cascadia Mono",Consolas,monospace; --ui:"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font:12.5px/1.45 var(--ui)}
+#app{display:grid;height:100vh;width:100vw;
+  grid-template-rows:32px minmax(0,1fr) 36% 23px;
+  grid-template-columns:44px 206px minmax(0,.92fr) minmax(0,1.5fr)}
+.title{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 12px;background:#0a0e14;border-bottom:1px solid var(--line)}
+.logo{font:600 13px var(--mono);color:#fff;display:flex;gap:7px;align-items:center}
+.logo i{width:12px;height:12px;border:2px solid var(--gate);border-radius:2px 7px 7px 2px;display:inline-block}
+.menu{display:flex;gap:13px;color:#9aa7b8}
+.center{flex:1;text-align:center;color:var(--dim)}
+.pill{font:11px var(--mono);padding:2px 8px;border-radius:10px;border:1px solid var(--line2);color:var(--dim)}
+.pill.ok{color:var(--ok);border-color:#1d5a37;background:#0f2a1b}
+.act{grid-row:2/4;background:#0a0e14;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-top:8px;gap:16px}
+.act svg{width:22px;height:22px;stroke:#5d6b80;fill:none;stroke-width:1.6}
+.act svg.on{stroke:#dfe7f2}
+.explorer{grid-row:2/4;background:var(--bg2);border-right:1px solid var(--line);overflow:hidden;font-size:12.5px}
+.ph{height:30px;display:flex;align-items:center;gap:10px;padding:0 12px;font:600 11px var(--ui);letter-spacing:.6px;color:#8b98ab;text-transform:uppercase;border-bottom:1px solid var(--line);white-space:nowrap}
+.ph .sp{flex:1}
+.ph b{color:#dfe7f2;font-weight:600}
+.tree{padding:6px 0;font-family:var(--ui)}
+.tree div{padding:2px 12px;white-space:nowrap;color:#aab6c6;display:flex;gap:6px;align-items:center}
+.tree div.dir{color:#d0d9e6}
+.tree div.sel{background:#1b2533;color:#fff;box-shadow:inset 2px 0 var(--wire)}
+.tree .ic{font:10px var(--mono);width:16px;text-align:center}
+.py{color:#ffd45e}.md{color:#6fb3ff}.ht{color:#ff8a5c}.fo{color:#8b98ab}
+.outline{border-top:1px solid var(--line);margin-top:6px}
+.outline div{font-family:var(--mono);font-size:11.5px}
+.editor{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line);background:var(--bg)}
+.tabs{display:flex;height:32px;background:var(--bg2);border-bottom:1px solid var(--line);font-size:12px}
+.tabs div{padding:0 14px;display:flex;align-items:center;gap:6px;color:var(--dim);border-right:1px solid var(--line)}
+.tabs div.on{background:var(--bg);color:#e6edf6;box-shadow:inset 0 2px var(--gate)}
+.crumbs{height:22px;padding:0 14px;font:11px var(--mono);color:var(--dim);display:flex;align-items:center;gap:6px;border-bottom:1px solid #161d28}
+.code{flex:1;overflow:hidden;font:12.5px/19px var(--mono);position:relative}
+.code .ln{display:flex;white-space:pre}
+.code .ln.cur{background:#141c28}
+.code .g{width:46px;flex:none;text-align:right;padding-right:14px;color:#3a4658}
+.code .ln.cur .g{color:#c9d4e3}
+.cm{color:#5d7a6a;font-style:italic}.st{color:#a5d6a7}.nu{color:#f78c6c}.kw{color:#c792ea}.fn{color:#82aaff}
+.caret{display:inline-block;width:2px;height:16px;background:#fff;vertical-align:-3px;animation:b 1.05s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.mini{position:absolute;right:4px;top:6px;width:54px;bottom:6px;opacity:.55}
+.schem{display:flex;flex-direction:column;min-width:0;background:#0b0f15}
+.tool{display:flex;gap:4px}
+.tool span{font:10.5px var(--mono);color:#9aa7b8;border:1px solid var(--line2);padding:1px 7px;border-radius:4px;text-transform:none;letter-spacing:0}
+.tool span.on{color:#fff;border-color:#3a5a86;background:#132238}
+#sv{flex:1;position:relative;overflow:hidden}
+#sv svg{position:absolute;inset:0;width:100%;height:100%}
+.w{fill:none;stroke:var(--wire2);stroke-width:1.35}
+.w.c{stroke:var(--carry);stroke-width:1.9}
+.w.hl{stroke:#fff;stroke-width:2.4}
+.gb{fill:#0b0f15;stroke:var(--gate);stroke-width:1.7}
+.gl{font:7.5px var(--mono);fill:#6a5a3c}
+.pl{font:9px var(--mono);fill:#c9d4e3}
+.info{position:absolute;left:10px;bottom:28px;font:11px/1.5 var(--mono);background:#0e141ccc;border:1px solid var(--line2);padding:8px 10px;border-radius:6px;color:#b9c6d8;backdrop-filter:blur(3px)}
+.info b{color:var(--gate)}
+.coords{position:absolute;left:12px;bottom:8px;font:10.5px var(--mono);color:var(--dim)}
+.bottom{grid-column:3/5;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);border-top:1px solid var(--line);min-height:0}
+.waves{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line);background:#0a0e13}
+.wbox{flex:1;min-height:0;position:relative}
+#wv{position:absolute;inset:0;width:100%;height:100%}
+.bottom,.waves,.term,.schem,.editor{overflow:hidden}
+.term{display:flex;flex-direction:column;min-width:0;background:#090c11}
+.term pre{flex:1;overflow:hidden;font:11.5px/16.5px var(--mono);padding:6px 12px;color:#b6c2d2;display:flex;flex-direction:column;justify-content:flex-end;white-space:pre}
+.t-p{color:var(--ok)}.t-ok{color:var(--ok)}.t-tag{color:#6fb3ff}.t-d{color:var(--dim)}.t-y{color:var(--warn)}
+.status{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 10px;background:#0f2540;color:#cfe0f5;font:11px var(--mono);white-space:nowrap}
+.status .sp{flex:1}
+.status .g{color:#7dffb0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="title">
+    <div class="logo"><i></i>nandscope</div>
+    <div class="menu"><span>File</span><span>Edit</span><span>View</span><span>Netlist</span><span>Simulate</span><span>Probe</span><span>Tools</span><span>Help</span></div>
+    <div class="center">ALU_ADD8.net — my own logic gate and computer</div>
+    <span class="pill">switch-level</span><span class="pill">unit-delay</span><span class="pill ok">● SETTLED</span>
+  </div>
+
+  <nav class="act">
+    <svg class="on" viewBox="0 0 24 24"><path d="M4 4h6l2 2h8v14H4z"/></svg>
+    <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>
+    <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M6 3v18l14-9z"/></svg>
+  </nav>
+
+  <aside class="explorer">
+    <div class="ph">Explorer</div>
+    <div class="tree" id="tree"></div>
+    <div class="outline"><div class="ph">Outline · gates.py</div><div class="tree" id="outline"></div></div>
+  </aside>
+
+  <section class="editor">
+    <div class="tabs" id="tabs"></div>
+    <div class="crumbs">my own logic gate and computer › gates.py › <span style="color:#82aaff">full_adder</span></div>
+    <div class="code" id="code"></div>
+  </section>
+
+  <section class="schem">
+    <div class="ph">Schematic <b>ALU_ADD8</b><span id="sstat" style="text-transform:none;letter-spacing:0;font-weight:400"></span><span class="sp"></span>
+      <div class="tool"><span>fit</span><span class="on">nets</span><span class="on">carry path</span><span>probe</span><span>4T view</span></div></div>
+    <div id="sv"><div class="coords" id="coords"></div><div class="info" id="info"></div></div>
+  </section>
+
+  <div class="bottom">
+    <section class="waves">
+      <div class="ph">Waveform <b>tb_add8</b><span style="text-transform:none;letter-spacing:0;font-weight:400" id="wstat"></span><span class="sp"></span>
+        <div class="tool"><span>zoom fit</span><span class="on">cursor</span><span class="on">P(t)</span><span>export .vcd</span></div></div>
+      <div class="wbox"><canvas id="wv"></canvas></div>
+    </section>
+    <section class="term">
+      <div class="ph"><b>Terminal</b><span>Problems 0</span><span>Output</span><span class="sp"></span><span style="text-transform:none;letter-spacing:0">pwsh</span></div>
+      <pre id="term"></pre>
+    </section>
+  </div>
+
+  <footer class="status">
+    <span class="g">● sim ok</span><span>0 X · 0 Z</span><span id="st1"></span><span id="st2"></span>
+    <span class="sp"></span><span id="lncol"></span><span>Spaces: 4</span><span>UTF-8</span><span>Python 3.12</span><span>nandscope 0.4</span>
+  </footer>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+/* ---------- explorer ---------- */
+(function(){
+  const icon = n => n.endsWith(".py") ? ['py','py'] : n.endsWith(".md") ? ['md','M↓'] : n.endsWith(".html") ? ['ht','<>'] : ['fo','·'];
+  let html = '<div class="dir"><span class="ic">▾</span>my own logic gate and computer</div>';
+  const dirs = new Set();
+  for (const f of D.tree) {
+    const parts = f.split('/');
+    if (parts.length > 1 && !dirs.has(parts[0])) { dirs.add(parts[0]); html += `<div class="dir" style="padding-left:24px"><span class="ic">▾</span>${parts[0]}</div>`; }
+    const [cls, ic] = icon(f);
+    html += `<div class="${f==='gates.py'?'sel':''}" style="padding-left:${parts.length>1?40:24}px"><span class="ic ${cls}">${ic}</span>${esc(parts[parts.length-1])}</div>`;
+  }
+  $('tree').innerHTML = html;
+  const fns = [];
+  D.files['gates.py'].forEach((l,i) => { const m = l.match(/class="kw">def<\/span> <span class="fn">(\w+)/); if (m) fns.push(m[1]); });
+  $('outline').innerHTML = fns.map(f => `<div style="padding-left:24px"><span class="ic fn">ƒ</span>${f}</div>`).join('');
+})();
+
+/* ---------- editor ---------- */
+(function(){
+  $('tabs').innerHTML = Object.keys(D.files).map((f,i) => `<div class="${i?'':'on'}"><span class="py">py</span>${f}${i?'':' <span style="color:#6b7a90">●</span>'}</div>`).join('');
+  const lines = D.files['gates.py'];
+  const start = Math.max(0, lines.findIndex(l => l.includes('def</span> <span class="fn">full_adder')) - 1);
+  const cur = start + 13;
+  let html = '';
+  for (let i = start; i < lines.length; i++) {
+    let body = lines[i] || ' ';
+    if (i === cur) { body += '<span class="caret"></span>'; $('lncol').textContent = `Ln ${i+1}, Col 5`; }
+    html += `<div class="ln${i===cur?' cur':''}"><span class="g">${i+1}</span><span>${body}</span></div>`;
+  }
+  $('code').innerHTML = html;
+  // minimap
+  const mm = document.createElement('canvas'); mm.className = 'mini'; $('code').appendChild(mm);
+  requestAnimationFrame(() => {
+    const r = mm.getBoundingClientRect(); mm.width = r.width*2; mm.height = r.height*2;
+    const x = mm.getContext('2d');
+    const txt = lines.map(l => l.replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));
+    txt.forEach((l,i) => { const ind = l.search(/\S/); if (ind<0) return;
+      x.fillStyle = l.trim().startsWith('#')||l.trim().startsWith('"') ? '#3c5a4a' : l.trim().startsWith('def') ? '#5b7bd0' : '#4a5668';
+      x.fillRect(4+ind*1.4, i*4.2, Math.min(l.trim().length*1.4, 90), 2.6); });
+    x.fillStyle = 'rgba(120,150,200,.12)'; x.fillRect(0, start*4.2, mm.width, 60*4.2);
+  });
+})();
+
+/* ---------- schematic ---------- */
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${D.width} ${D.height}`);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  const drv = {}; D.nands.forEach(g => drv[g.out] = g);
+  const hot = new Set([...D.carries, 'CIN']);
+  const hash = s => { let h = 0; for (const c of s) h = (h*31 + c.charCodeAt(0)) >>> 0; return h; };
+  let out = `<defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#1c2633"/></pattern></defs>
+    <rect width="100%" height="100%" fill="url(#dots)"/>`;
+  for (let k = 0; k < 8; k++) {
+    const y = 40 + k*104;
+    out += `<rect x="4" y="${y+2}" width="${D.width-8}" height="100" rx="6" fill="none" stroke="#141c27" stroke-dasharray="3 4"/>
+      <text x="${D.width-12}" y="${y+14}" text-anchor="end" class="gl" style="fill:#2f3b4c;font-size:9px">FA${k} · bit ${k}</text>`;
+  }
+  const pinOf = n => drv[n] ? [drv[n].x+18, drv[n].y] : D.pins[n];
+  let wires = '', dots = '';
+  const fan = {};
+  D.nands.forEach(g => g.ins.forEach((n, i) => {
+    const [sx, sy] = pinOf(n);
+    const tx = g.x - 14, ty = g.y + (i ? 6 : -6);
+    const mx = Math.max(sx + 5, tx - 7 - (hash(n) % 5) * 3.2);
+    wires += `<path class="w${hot.has(n)?' c':''}" data-n="${n}" d="M${sx} ${sy}H${mx}V${ty}H${tx}"/>`;
+    (fan[n] = fan[n] || []).push([mx, sy]);
+  }));
+  for (const [n, pts] of Object.entries(fan)) if (pts.length > 1)
+    pts.forEach(([x,y]) => dots += `<circle cx="${x}" cy="${y}" r="1.9" fill="${hot.has(n)?'#ff4f9a':'#2c6fc0'}"/>`);
+  const ex = D.width - 40;
+  [...D.sums, D.cout].forEach((n, k) => {
+    const g = drv[n], lab = n === D.cout ? 'COUT' : 'S'+k;
+    wires += `<path class="w${n===D.cout?' c':''}" data-n="${n}" d="M${g.x+18} ${g.y}H${ex}"/>`;
+    dots += `<rect x="${ex}" y="${g.y-4}" width="8" height="8" fill="none" stroke="#c9d4e3"/><text x="${ex+11}" y="${g.y+3}" class="pl">${lab}</text>`;
+  });
+  let cells = '';
+  D.nands.forEach(g => {
+    const {x, y} = g;
+    cells += `<g data-g="${g.id}"><path class="gb" d="M${x-14} ${y-12}H${x}A12 12 0 0 1 ${x} ${y+12}H${x-14}Z"/>
+      <circle cx="${x+15}" cy="${y}" r="3" class="gb"/><text x="${x-14}" y="${y-15}" class="gl">U${String(g.id).padStart(2,'0')}</text></g>`;
+  });
+  for (const [n, [x, y]] of Object.entries(D.pins))
+    dots += `<rect x="${x-4}" y="${y-4}" width="8" height="8" fill="none" stroke="#c9d4e3"/><text x="${x+8}" y="${y-5}" class="pl" style="font-size:8px">${n}</text>`;
+  svg.innerHTML = out + wires + dots + cells;
+  $('sv').prepend(svg);
+
+  const hl = n => svg.querySelectorAll(`[data-n="${n}"]`).forEach(p => p.classList.add('hl'));
+  svg.addEventListener('mouseover', e => { const n = e.target.dataset && e.target.dataset.n; if (n) hl(n); });
+  svg.addEventListener('mouseout', () => svg.querySelectorAll('.hl').forEach(p => p.classList.remove('hl')));
+  const show = g => $('info').innerHTML =
+    `<b>U${String(g.id).padStart(2,'0')}</b> NAND2 · 4T CMOS · FA${g.bit}<br>in&nbsp; ${g.ins.join(', ')}<br>out ${g.out}<br>depth ${g.depth} · fanout ${(fan[g.out]||[]).length || 1}`;
+  svg.addEventListener('click', e => { const el = e.target.closest('[data-g]'); if (el) show(D.nands[+el.dataset.g]); });
+  const pick = D.nands.find(g => g.id === 67) || D.nands[D.nands.length-1];
+  show(pick); hl(pick.out);
+  svg.addEventListener('mousemove', e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const q = p.matrixTransform(svg.getScreenCTM().inverse()); $('coords').textContent = `x ${q.x.toFixed(0)}  y ${q.y.toFixed(0)}  ·  zoom 100%`; });
+  $('coords').textContent = 'x 1129  y 812  ·  zoom 100%';
+  $('sstat').textContent = `  ·  ${D.stats.nands} cells · ${D.stats.transistors} T · ${D.stats.nets} nets · depth ${D.depth}`;
+})();
+
+/* ---------- waveform ---------- */
+function drawWaves(){
+  const cv = $('wv'), dpr = window.devicePixelRatio || 1;
+  const r = cv.getBoundingClientRect(); cv.width = r.width*dpr; cv.height = r.height*dpr;
+  const x = cv.getContext('2d'); x.scale(dpr, dpr);
+  const W = r.width, H = r.height, NAME = 70, VAL = 44, L = NAME + VAL, RULER = 18;
+  const names = Object.keys(D.waves), N = D.waves['P(t)'].length;
+  const weight = n => n === 'P(t)' ? 2.6 : n.includes('[') ? 1.2 : 1;
+  const tot = names.reduce((s,n) => s + weight(n), 0);
+  const unit = (H - RULER - 4) / tot;
+  const dx = (W - L - 10) / N;
+  const X = t => L + t*dx;
+  const cursor = D.marks[1].t + 11;
+  x.font = '10.5px Consolas, monospace'; x.textBaseline = 'middle';
+  // ruler
+  x.fillStyle = '#0d1219'; x.fillRect(0,0,W,RULER);
+  for (let t = 0; t <= N; t += 5) { x.fillStyle = t % 25 ? '#2a3442' : '#56657a'; x.fillRect(X(t), RULER-(t%25?4:8), 1, t%25?4:8);
+    if (t % 25 === 0) { x.fillStyle = '#6b7a90'; x.fillText(t, X(t)+3, 7); } }
+  D.marks.forEach(m => { x.strokeStyle = '#1f2a38'; x.setLineDash([3,3]); x.beginPath(); x.moveTo(X(m.t)+.5, RULER); x.lineTo(X(m.t)+.5, H); x.stroke(); x.setLineDash([]);
+    x.fillStyle = '#8b98ab'; x.fillText(m.label, X(m.t)+4, RULER + 6); });
+  let y = RULER + 4;
+  for (const n of names) {
+    const h = unit * weight(n), v = D.waves[n], top = y + 3, bot = y + h - 3, mid = (top+bot)/2;
+    x.fillStyle = n.startsWith('C') && n !== 'CIN' ? '#ff7fb6' : n === 'P(t)' ? '#ffb347' : '#c9d4e3';
+    x.fillText(n, 8, mid);
+    const cv_ = v[cursor];
+    x.fillStyle = '#ffcc4d';
+    x.fillText(cv_ === null || cv_ === undefined ? 'x' : n.includes('[') ? '0x' + cv_.toString(16).toUpperCase().padStart(2,'0') : n === 'P(t)' ? cv_ : cv_, NAME, mid);
+    x.strokeStyle = '#161e29'; x.beginPath(); x.moveTo(L, y+h+.5); x.lineTo(W, y+h+.5); x.stroke();
+    if (n === 'P(t)') {
+      const mx = Math.max(...v, 1);
+      x.fillStyle = 'rgba(255,179,71,.55)';
+      v.forEach((p,t) => { const hh = (bot-top) * p / mx; x.fillRect(X(t), bot-hh, Math.max(dx-0.6, .8), hh); });
+      x.strokeStyle = '#ffb347'; x.lineWidth = 1; x.beginPath();
+      v.forEach((p,t) => { const yy = bot - (bot-top)*p/mx; t ? x.lineTo(X(t)+dx/2, yy) : x.moveTo(X(t)+dx/2, yy); }); x.stroke();
+    } else if (n.includes('[')) {
+      let s = 0;
+      const seg = (a, b) => { const val = v[a], x0 = X(a), x1 = X(b), k = Math.min(3, (x1-x0)/2);
+        x.strokeStyle = val === null ? '#ff5d5d' : '#3fd17a'; x.lineWidth = 1.2; x.beginPath();
+        x.moveTo(x0, mid); x.lineTo(x0+k, top); x.lineTo(x1-k, top); x.lineTo(x1, mid); x.lineTo(x1-k, bot); x.lineTo(x0+k, bot); x.closePath(); x.stroke();
+        if (val === null) { x.fillStyle = 'rgba(255,93,93,.14)'; x.fill(); }
+        const label = val === null ? 'x' : val.toString(16).toUpperCase().padStart(2,'0');
+        if (x1 - x0 > 22) { x.fillStyle = val === null ? '#ff8a8a' : '#d6ffe5'; x.fillText(label, x0 + 6, mid); } };
+      for (let t = 1; t <= N; t++) if (t === N || v[t] !== v[s]) { seg(s, t); s = t; }
+    } else {
+      x.lineWidth = 1.3; x.strokeStyle = n === 'CIN' ? '#4fa3ff' : '#ff4f9a'; x.beginPath();
+      let prev = null;
+      v.forEach((b, t) => { const yy = b === 1 ? top : b === 0 ? bot : mid;
+        if (prev === null) x.moveTo(X(t), yy); else x.lineTo(X(t), yy); x.lineTo(X(t+1), yy); prev = yy; });
+      x.stroke();
+    }
+    y += h;
+  }
+  x.strokeStyle = '#ffcc4d'; x.lineWidth = 1; x.beginPath(); x.moveTo(X(cursor)+.5, 0); x.lineTo(X(cursor)+.5, H); x.stroke();
+  x.fillStyle = '#ffcc4d'; x.fillRect(X(cursor)-14, 1, 28, 13); x.fillStyle = '#0a0e13'; x.fillText('t=' + cursor, X(cursor)-12, 8);
+  $('wstat').textContent = `  ·  ${N} steps · ${D.marks.length} vectors · ripple: 255+1 settles in ${D.marks[1].steps} steps`;
+}
+
+/* ---------- terminal ---------- */
+(function(){
+  const lines = D.terminal.slice(-60).map(l => {
+    let h = esc(l);
+    if (l.startsWith('$')) return `<span class="t-p">➜</span> <span class="t-d">~/my own logic gate and computer</span> ${h.slice(2)}`;
+    h = h.replace(/\.\.\. ok$/, '... <span class="t-ok">ok</span>').replace(/^OK$/, '<span class="t-ok">OK</span>')
+         .replace(/^(\[\w+\s*\])/, '<span class="t-tag">$1</span>').replace(/(\d[\d,]*\/[\d,]+ correct)/, '<span class="t-ok">$1</span>')
+         .replace(/^(Ran .*)$/, '<span class="t-y">$1</span>').replace(/^(-+)$/, '<span class="t-d">$1</span>');
+    return h;
+  });
+  lines.push(`<span class="t-p">➜</span> <span class="t-d">~/my own logic gate and computer</span> <span class="caret" style="height:13px"></span>`);
+  $('term').innerHTML = '<div>' + lines.join('\n') + '</div>';
+})();
+
+$('st1').textContent = `${D.stats.transistors} T · ${D.stats.nands} NAND2 · ${D.stats.nets} nets`;
+$('st2').textContent = `verified ${D.stats.verified}`;
+drawWaves(); addEventListener('resize', drawWaves);
+</script>
+</body>
+</html>

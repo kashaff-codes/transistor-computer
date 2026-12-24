@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>From transistors to a computer</title>
+<style>
+  :root { --bg:#0b0e14; --panel:#121722; --ink:#e6e9ef; --dim:#8a93a6; --wire:#7aa2f7;
+          --p:#f7768e; --n:#9ece6a; --gate:#e0af68; --acc:#bb9af7; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -.5px; }
+  .sub { color: var(--dim); margin: 0 0 28px; }
+  section { background: var(--panel); border-radius: 14px; padding: 18px 18px 10px; margin-bottom: 22px; }
+  h2 { font-size: 17px; margin: 0 0 2px; }
+  h2 span { color: var(--dim); font-weight: 400; }
+  p.note { color: var(--dim); margin: 2px 0 10px; font-size: 13.5px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; fill: var(--ink); }
+  .wire { stroke: var(--wire); stroke-width: 2.2; fill: none; }
+  .rail { stroke: var(--ink); stroke-width: 3; }
+  .dot { fill: var(--wire); }
+  .gate { fill: none; stroke: var(--gate); stroke-width: 2.4; }
+  .lbl { font-size: 14px; }
+  .small { font-size: 12px; fill: var(--dim) !important; }
+  .chain { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 12px; }
+  .step { background: #1a2131; border: 1px solid #263049; border-radius: 10px; padding: 8px 12px; text-align: center; }
+  .step b { display: block; font-size: 15px; }
+  .step small { color: var(--dim); }
+  .arrow { color: var(--dim); }
+  footer { color: var(--dim); font-size: 12.5px; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>From transistors to a computer</h1>
+  <p class="sub">Every bit decided by simulated transistors. No shortcuts. Built at 12 a.m.</p>
+
+  <!-- 1. NAND from transistors -->
+  <section>
+    <h2>1 · The NAND gate <span>— 4 transistors</span></h2>
+    <p class="note">A transistor is a switch. PMOS (pink) closes when its input is 0, NMOS (green) when it's 1.
+      Output is 0 only when both bottom switches close, i.e. A=1 and B=1.</p>
+    <svg viewBox="0 0 640 400">
+      <!-- rails -->
+      <line class="rail" x1="120" y1="30" x2="420" y2="30"/>
+      <text x="430" y="35" class="lbl">VDD (1)</text>
+      <line class="rail" x1="230" y1="380" x2="330" y2="380"/>
+      <text x="340" y="385" class="lbl">GND (0)</text>
+      <!-- pmos wires -->
+      <path class="wire" d="M180 30 V160 H360 V30"/>
+      <path class="wire" d="M280 160 V380"/>
+      <path class="wire" d="M360 160 H520"/>
+      <circle class="dot" cx="280" cy="160" r="4.5"/>
+      <circle class="dot" cx="360" cy="160" r="4.5"/>
+      <text x="530" y="165" class="lbl" style="font-weight:600">OUT</text>
+      <!-- PMOS A -->
+      <rect x="150" y="70" width="60" height="44" rx="8" fill="#0b0e14" stroke="var(--p)" stroke-width="2.4"/>
+      <text x="180" y="97" text-anchor="middle" class="lbl" style="fill:var(--p)">P</text>
+      <path class="wire" d="M70 92 H140"/><circle cx="145" cy="92" r="5" fill="none" stroke="var(--p)" stroke-width="2"/>
+      <text x="40" y="97" class="lbl">A</text>
+      <!-- PMOS B -->
+      <rect x="330" y="70" width="60" height="44" rx="8" fill="#0b0e14" stroke="var(--p)" stroke-width="2.4"/>
+      <text x="360" y="97" text-anchor="middle" class="lbl" style="fill:var(--p)">P</text>
+      <path class="wire" d="M420 92 H400"/><circle cx="395" cy="92" r="5" fill="none" stroke="var(--p)" stroke-width="2"/>
+      <text x="428" y="97" class="lbl">B</text>
+      <!-- NMOS A -->
+      <rect x="250" y="200" width="60" height="44" rx="8" fill="#0b0e14" stroke="var(--n)" stroke-width="2.4"/>
+      <text x="280" y="227" text-anchor="middle" class="lbl" style="fill:var(--n)">N</text>
+      <path class="wire" d="M70 222 H250"/><text x="40" y="227" class="lbl">A</text>
+      <!-- NMOS B -->
+      <rect x="250" y="300" width="60" height="44" rx="8" fill="#0b0e14" stroke="var(--n)" stroke-width="2.4"/>
+      <text x="280" y="327" text-anchor="middle" class="lbl" style="fill:var(--n)">N</text>
+      <path class="wire" d="M70 322 H250"/><text x="40" y="327" class="lbl">B</text>
+      <!-- truth table -->
+      <g transform="translate(470,230)">
+        <text x="0" y="0" class="small">A B │ OUT</text>
+        <text x="0" y="22" class="lbl">0 0 │ 1</text>
+        <text x="0" y="44" class="lbl">0 1 │ 1</text>
+        <text x="0" y="66" class="lbl">1 0 │ 1</text>
+        <text x="0" y="88" class="lbl" style="fill:var(--p)">1 1 │ 0</text>
+      </g>
+    </svg>
+  </section>
+
+  <!-- 2. XOR from NANDs -->
+  <section>
+    <h2>2 · XOR <span>— 4 NAND gates = 16 transistors</span></h2>
+    <p class="note">From here up, nothing touches transistors directly. Everything is wired from NANDs.
+      XOR outputs 1 when the inputs differ. It's the "sum" bit of addition.</p>
+    <svg viewBox="0 0 680 270">
+      <defs>
+        <g id="nand">
+          <path class="gate" d="M0 -26 H30 A26 26 0 0 1 30 26 H0 Z"/>
+          <circle cx="61" cy="0" r="5" fill="none" stroke="var(--gate)" stroke-width="2.4"/>
+        </g>
+      </defs>
+      <text x="20" y="73" class="lbl">A</text>
+      <text x="20" y="217" class="lbl">B</text>
+      <path class="wire" d="M40 68 H360"/>
+      <path class="wire" d="M120 68 V128 H200"/><circle class="dot" cx="120" cy="68" r="4.5"/>
+      <path class="wire" d="M40 212 H360"/>
+      <path class="wire" d="M140 212 V152 H200"/><circle class="dot" cx="140" cy="212" r="4.5"/>
+      <path class="wire" d="M266 140 H300 V92 H360"/>
+      <path class="wire" d="M300 140 V188 H360"/><circle class="dot" cx="300" cy="140" r="4.5"/>
+      <path class="wire" d="M426 80 H470 V128 H520"/>
+      <path class="wire" d="M426 200 H470 V152 H520"/>
+      <path class="wire" d="M586 140 H620"/>
+      <use href="#nand" x="200" y="140"/>
+      <use href="#nand" x="360" y="80"/>
+      <use href="#nand" x="360" y="200"/>
+      <use href="#nand" x="520" y="140"/>
+      <text x="625" y="135" class="lbl" style="font-weight:600">A⊕B</text>
+      <text x="200" y="185" class="small">NAND(A,B)</text>
+      <g transform="translate(40,252)"><text class="small">A B → 0 0: 0 · 0 1: 1 · 1 0: 1 · 1 1: 0</text></g>
+    </svg>
+  </section>
+
+  <!-- 3. zoom out -->
+  <section>
+    <h2>3 · Zooming out</h2>
+    <p class="note">Each level is just copies of the level below, wired with intent.</p>
+    <div class="chain">
+      <div class="step"><b>Transistor</b><small>a switch</small></div><span class="arrow">→</span>
+      <div class="step"><b>NAND</b><small>4 transistors</small></div><span class="arrow">→</span>
+      <div class="step"><b>XOR</b><small>4 NAND · 16 T</small></div><span class="arrow">→</span>
+      <div class="step"><b>Full adder</b><small>9 NAND · 36 T</small></div><span class="arrow">→</span>
+      <div class="step"><b>8-bit adder</b><small>8 full adders · 288 T</small></div><span class="arrow">→</span>
+      <div class="step"><b>Latch</b><small>2 NAND · remembers 1 bit</small></div><span class="arrow">→</span>
+      <div class="step"><b>CPU</b><small>~15–20k NAND · 60–80k T</small></div>
+    </div>
+  </section>
+
+  <!-- 4. CPU -->
+  <section>
+    <h2>4 · The computer <span>— the plan</span></h2>
+    <p class="note">Every clock tick: fetch the instruction the PC points at → decode it into wires → the ALU computes → result lands in a register → PC+1.</p>
+    <svg viewBox="0 0 680 360">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="var(--wire)"/>
+        </marker>
+      </defs>
+      <style>
+        .box { fill:#1a2131; stroke:#33405e; stroke-width:1.6; }
+        .hot { stroke: var(--acc); }
+        .arr { stroke: var(--wire); stroke-width: 2; fill: none; marker-end: url(#ar); }
+      </style>
+      <!-- bus -->
+      <rect x="40" y="168" width="600" height="22" rx="6" fill="#16314f"/>
+      <text x="340" y="184" text-anchor="middle" class="small" style="fill:#9cc3ff !important">DATA BUS (8 wires)</text>
+
+      <rect class="box" x="40" y="40" width="150" height="80" rx="10"/>
+      <text x="115" y="75" text-anchor="middle" class="lbl" style="font-weight:600">Program Counter</text>
+      <text x="115" y="97" text-anchor="middle" class="small">"I'm on line 37"</text>
+
+      <rect class="box" x="265" y="40" width="150" height="80" rx="10"/>
+      <text x="340" y="75" text-anchor="middle" class="lbl" style="font-weight:600">RAM</text>
+      <text x="340" y="97" text-anchor="middle" class="small">program + data</text>
+
+      <rect class="box hot" x="490" y="40" width="150" height="80" rx="10"/>
+      <text x="565" y="75" text-anchor="middle" class="lbl" style="font-weight:600">Decoder</text>
+      <text x="565" y="97" text-anchor="middle" class="small">bits → which wires on</text>
+
+      <rect class="box" x="40" y="240" width="200" height="90" rx="10"/>
+      <text x="140" y="278" text-anchor="middle" class="lbl" style="font-weight:600">Registers</text>
+      <text x="140" y="300" text-anchor="middle" class="small">R0 R1 R2 R3 · flip-flops</text>
+
+      <rect class="box hot" x="300" y="240" width="170" height="90" rx="10"/>
+      <text x="385" y="278" text-anchor="middle" class="lbl" style="font-weight:600">ALU</text>
+      <text x="385" y="300" text-anchor="middle" class="small">add · sub · xor · and</text>
+
+      <rect class="box" x="520" y="240" width="120" height="90" rx="10"/>
+      <text x="580" y="278" text-anchor="middle" class="lbl" style="font-weight:600">Clock</text>
+      <text x="580" y="300" text-anchor="middle" class="small">tick · tick · tick</text>
+
+      <path class="arr" d="M190 80 H262"/>
+      <path class="arr" d="M415 80 H487"/>
+      <path class="arr" d="M340 120 V165"/>
+      <path class="arr" d="M140 190 V237"/>
+      <path class="arr" d="M150 237 V193"/>
+      <path class="arr" d="M385 190 V237"/>
+      <path class="arr" d="M395 237 V193"/>
+      <path class="arr" d="M565 120 C 565 150, 470 150, 470 236" stroke-dasharray="5 4"/>
+      <text x="578" y="150" class="small">control wires</text>
+    </svg>
+  </section>
+
+  <footer>Next: memory → CPU → RSA &amp; real 2FA codes → stealing the key from the power trace.</footer>
+</main>
+</body>
+</html>

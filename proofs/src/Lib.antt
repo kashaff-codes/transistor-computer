@@ -1,0 +1,99 @@
+-- The constant-time swap from programs/rsa_ct.asm, proved correct.
+--
+-- The swap is t = (x ^ y) & mask, then x ^= t and y ^= t, with no branches.
+-- Every gate here is built from NAND, wired as in gates.py. test_proof.py
+-- checks that this model matches gates.py and the assembly.
+--
+-- Not covered: timing, power, or the transistors inside a NAND.
+
+from std.Bool use Bool, false, true
+from std.Nat use suc, zero, ℕ
+from std.Path use refl, ◌≡◌
+
+-- Gates
+
+abbrev pub nand : Bool → Bool → Bool
+nand true true = false
+nand true false = true
+nand false true = true
+nand false false = true
+
+abbrev pub xor : Bool → Bool → Bool
+xor a b = nand (nand a (nand a b)) (nand b (nand a b))
+
+abbrev pub and : Bool → Bool → Bool
+and a b = nand (nand a b) (nand a b)
+
+-- Words of any width n. The chip uses n = 8.
+
+pub data Word : ℕ → Type 0 where
+  nil : Word zero
+  cons : {n : ℕ} → Bool → Word n → Word (suc n)
+
+abbrev pub xor_word : {n : ℕ} → Word n → Word n → Word n
+xor_word nil nil = nil
+xor_word (cons a x) (cons b y) = cons (xor a b) (xor_word x y)
+
+abbrev pub and_word : {n : ℕ} → Word n → Word n → Word n
+and_word nil nil = nil
+and_word (cons a x) (cons b y) = cons (and a b) (and_word x y)
+
+-- mask n true is all ones (0xFF at n = 8), mask n false is all zeros.
+abbrev pub mask : (n : ℕ) → Bool → Word n
+mask zero m = nil
+mask (suc n) m = cons m (mask n m)
+
+-- The swap, step by step as the assembly does it
+
+abbrev pub diff : {n : ℕ} → Bool → Word n → Word n → Word n
+diff {n} m x y = and_word (xor_word x y) (mask n m)
+
+abbrev pub new_x : {n : ℕ} → Bool → Word n → Word n → Word n
+new_x m x y = xor_word x (diff m x y)
+
+abbrev pub new_y : {n : ℕ} → Bool → Word n → Word n → Word n
+new_y m x y = xor_word y (diff m x y)
+
+-- One bit: all four cases
+
+bit_on : (a b : Bool) → xor a (and (xor a b) true) ≡ b
+bit_on true true = refl
+bit_on true false = refl
+bit_on false true = refl
+bit_on false false = refl
+
+bit_off : (a b : Bool) → xor a (and (xor a b) false) ≡ a
+bit_off true true = refl
+bit_off true false = refl
+bit_off false true = refl
+bit_off false false = refl
+
+bit_on_y : (a b : Bool) → xor b (and (xor a b) true) ≡ a
+bit_on_y true true = refl
+bit_on_y true false = refl
+bit_on_y false true = refl
+bit_on_y false false = refl
+
+bit_off_y : (a b : Bool) → xor b (and (xor a b) false) ≡ b
+bit_off_y true true = refl
+bit_off_y true false = refl
+bit_off_y false true = refl
+bit_off_y false false = refl
+
+-- The theorems, by induction on the width
+
+pub swap_on_x : {n : ℕ} (x y : Word n) → new_x true x y ≡ y
+swap_on_x nil nil = refl
+swap_on_x (cons a x) (cons b y) = λ i. cons (bit_on a b i) (swap_on_x x y i)
+
+pub swap_on_y : {n : ℕ} (x y : Word n) → new_y true x y ≡ x
+swap_on_y nil nil = refl
+swap_on_y (cons a x) (cons b y) = λ i. cons (bit_on_y a b i) (swap_on_y x y i)
+
+pub swap_off_x : {n : ℕ} (x y : Word n) → new_x false x y ≡ x
+swap_off_x nil nil = refl
+swap_off_x (cons a x) (cons b y) = λ i. cons (bit_off a b i) (swap_off_x x y i)
+
+pub swap_off_y : {n : ℕ} (x y : Word n) → new_y false x y ≡ y
+swap_off_y nil nil = refl
+swap_off_y (cons a x) (cons b y) = λ i. cons (bit_off_y a b i) (swap_off_y x y i)
