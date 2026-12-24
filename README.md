@@ -1,7 +1,5 @@
 # My own logic gate and computer
 
-"इससे नीचे कोई नहीं जा सकता" — हम जाएंगे.
-
 A computer built from the transistor up, one layer at a time. Each layer may only
 use the layer directly below it.
 
