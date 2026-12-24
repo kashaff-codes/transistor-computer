@@ -84,7 +84,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font
   <div class="title">
     <div class="logo"><i></i>nandscope</div>
     <div class="menu"><span>File</span><span>Edit</span><span>View</span><span>Netlist</span><span>Simulate</span><span>Probe</span><span>Tools</span><span>Help</span></div>
-    <div class="center">ALU_ADD8.net — my own logic gate and computer</div>
+    <div class="center">ALU_ADD8.net — transistor-computer</div>
     <span class="pill">switch-level</span><span class="pill">unit-delay</span><span class="pill ok">● SETTLED</span>
   </div>
 
@@ -104,7 +104,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font
 
   <section class="editor">
     <div class="tabs" id="tabs"></div>
-    <div class="crumbs">my own logic gate and computer › gates.py › <span style="color:#82aaff">full_adder</span></div>
+    <div class="crumbs">transistor-computer › gates.py › <span style="color:#82aaff">full_adder</span></div>
     <div class="code" id="code"></div>
   </section>
 
@@ -140,7 +140,7 @@ const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c
 /* ---------- explorer ---------- */
 (function(){
   const icon = n => n.endsWith(".py") ? ['py','py'] : n.endsWith(".md") ? ['md','M↓'] : n.endsWith(".html") ? ['ht','<>'] : ['fo','·'];
-  let html = '<div class="dir"><span class="ic">▾</span>my own logic gate and computer</div>';
+  let html = '<div class="dir"><span class="ic">▾</span>transistor-computer</div>';
   const dirs = new Set();
   for (const f of D.tree) {
     const parts = f.split('/');
@@ -301,13 +301,13 @@ function drawWaves(){
 (function(){
   const lines = D.terminal.slice(-60).map(l => {
     let h = esc(l);
-    if (l.startsWith('$')) return `<span class="t-p">➜</span> <span class="t-d">~/my own logic gate and computer</span> ${h.slice(2)}`;
+    if (l.startsWith('$')) return `<span class="t-p">➜</span> <span class="t-d">~/transistor-computer</span> ${h.slice(2)}`;
     h = h.replace(/\.\.\. ok$/, '... <span class="t-ok">ok</span>').replace(/^OK$/, '<span class="t-ok">OK</span>')
          .replace(/^(\[\w+\s*\])/, '<span class="t-tag">$1</span>').replace(/(\d[\d,]*\/[\d,]+ correct)/, '<span class="t-ok">$1</span>')
          .replace(/^(Ran .*)$/, '<span class="t-y">$1</span>').replace(/^(-+)$/, '<span class="t-d">$1</span>');
     return h;
   });
-  lines.push(`<span class="t-p">➜</span> <span class="t-d">~/my own logic gate and computer</span> <span class="caret" style="height:13px"></span>`);
+  lines.push(`<span class="t-p">➜</span> <span class="t-d">~/transistor-computer</span> <span class="caret" style="height:13px"></span>`);
   $('term').innerHTML = '<div>' + lines.join('\n') + '</div>';
 })();
 
