@@ -27,7 +27,7 @@ r = ta.attack(ta.load(name)["power"], templates, first)
 plain = view(name, r["e"], [s for s, k in zip(r["starts"], r["steps"]) if k == "S"])
 
 ladder_templates, first = ta.profile_ladder(ta.load("rsa_ct_65_45213_3233.json"))
-name = "rsa_ct_65_2753_3233.json"
+name = "rsa_ct_65_1013_3233.json"
 r = ta.attack_ladder(ta.load(name)["power"], ladder_templates, first)
 defended = view(name, r["e"], r["starts"])
 
